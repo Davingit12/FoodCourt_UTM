@@ -159,7 +159,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 // Pencarian tagihan beserta data pembayaran terbarunya
+// Tagihan Belum Dibayar/Ditolak periode mendatang (> 30 hari lagi) disembunyikan sampai mendekati waktu bayar
 $search = trim($_GET['search'] ?? '');
+$limitShowDate = date('Y-m-d', strtotime('+30 days'));
 $sql = "
     SELECT ts.*, t.nama_tenant, t.lokasi_stand, t.nama_pemilik, t.no_hp,
            ps.id_pembayaran, ps.tgl_bayar, ps.jumlah_bayar, ps.metode_bayar, ps.bukti_bayar, ps.status_verifikasi, ps.catatan as catatan_bayar
@@ -170,18 +172,17 @@ $sql = "
         FROM pembayaran_sewa ps2
         WHERE ps2.id_tagihan = ts.id_tagihan
     )
+    WHERE (ts.status IN ('Lunas', 'Menunggu Verifikasi') OR ts.jatuh_tempo <= :limitDate)
 ";
+$params = [':limitDate' => $limitShowDate];
 if (!empty($search)) {
-    $sql .= " WHERE t.nama_tenant LIKE :q OR ts.periode LIKE :q ";
+    $sql .= " AND (t.nama_tenant LIKE :q OR ts.periode LIKE :q) ";
+    $params[':q'] = "%{$search}%";
 }
 $sql .= " ORDER BY ts.id_tagihan DESC";
 
 $stmt = $pdo->prepare($sql);
-if (!empty($search)) {
-    $stmt->execute([':q' => "%{$search}%"]);
-} else {
-    $stmt->execute();
-}
+$stmt->execute($params);
 $tagihanList = $stmt->fetchAll();
 
 include __DIR__ . '/../includes/header.php';
@@ -201,7 +202,7 @@ include __DIR__ . '/../includes/header.php';
 
     <div class="text-xs text-slate-600 bg-blue-50 border border-blue-200 px-3.5 py-2 rounded-xl flex items-center gap-2">
         <i class="fa-solid fa-calendar-check text-[#13325b]"></i>
-        <span>Tagihan sewa 1 tahun dibuat otomatis saat tenant didaftarkan &amp; diperpanjang +1 tahun saat lunas.</span>
+        <span>Tagihan periode berikutnya baru tampil saat mendekati waktu bayar (&le; 30 hari sebelum jatuh tempo).</span>
     </div>
 </div>
 

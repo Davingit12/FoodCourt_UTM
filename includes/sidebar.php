@@ -9,24 +9,24 @@ $currentScript = basename($_SERVER['PHP_SELF']);
 $currentDir = basename(dirname($_SERVER['PHP_SELF']));
 ?>
 <!-- Sidebar Overlay for mobile -->
-<div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+<div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity duration-300"></div>
 
 <aside id="appSidebar" class="app-sidebar">
     <!-- Brand / Logo -->
     <div class="sidebar-brand">
-        <div class="w-14 h-14 rounded-xl bg-white p-1 shadow-md flex items-center justify-center shrink-0 overflow-hidden border border-amber-400/70">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white p-1 shadow-md flex items-center justify-center shrink-0 overflow-hidden border border-amber-400/70 transition-transform duration-300 hover:scale-105">
             <img src="<?= $baseUrl ?>/assets/img/logo.png?v=<?= filemtime(__DIR__ . '/../assets/img/logo.png') ?>" alt="Logo Food Court UTM" class="w-full h-full object-contain">
         </div>
-        <div>
-            <div class="font-bold text-base leading-tight tracking-tight text-white">Food Court UTM</div>
-            <div class="text-[11px] font-semibold text-amber-400 tracking-wider">
+        <div class="min-w-0">
+            <div class="font-bold text-base leading-tight tracking-tight text-white truncate">Food Court UTM</div>
+            <div class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold text-amber-300 tracking-wider highlight-badge-glow">
                 <?= $role === 'admin' ? 'ADMIN PUSAT' : 'TENANT PORTAL' ?>
             </div>
         </div>
     </div>
 
     <!-- Navigation Links -->
-    <nav class="sidebar-nav">
+    <nav class="sidebar-nav" data-lenis-prevent>
         <?php if ($role === 'admin'): ?>
             <!-- Admin Menus -->
             <a href="<?= $baseUrl ?>/admin/index.php" class="nav-link-custom <?= ($currentDir === 'admin' && $currentScript === 'index.php') ? 'active' : '' ?>">

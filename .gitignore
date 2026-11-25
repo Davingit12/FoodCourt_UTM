@@ -1,0 +1,5 @@
+# File rahasia & arsip lokal (tidak ikut di-commit ke GitHub)
+config/database.secret.php
+Data.zip
+*.zip
+*.sqlite

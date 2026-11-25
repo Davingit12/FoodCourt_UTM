@@ -24,8 +24,10 @@ $stmtSalesToday = $pdo->prepare("SELECT SUM(total_bayar) as total FROM transaksi
 $stmtSalesToday->execute([$today]);
 $salesToday = $stmtSalesToday->fetch()['total'] ?? 0;
 
-// 4. Tagihan Belum Lunas
-$stmtTagihanBelum = $pdo->query("SELECT COUNT(*) as total FROM tagihan_sewa WHERE status != 'Lunas'");
+// 4. Tagihan Belum Lunas (yang sudah masuk waktu bayar <= 30 hari atau menunggu verifikasi)
+$limitShowDate = date('Y-m-d', strtotime('+30 days'));
+$stmtTagihanBelum = $pdo->prepare("SELECT COUNT(*) as total FROM tagihan_sewa WHERE status != 'Lunas' AND (status = 'Menunggu Verifikasi' OR jatuh_tempo <= ?)");
+$stmtTagihanBelum->execute([$limitShowDate]);
 $tagihanBelumLunas = $stmtTagihanBelum->fetch()['total'] ?? 0;
 
 // Data Penjualan 7 Hari Terakhir untuk Grafik
@@ -63,10 +65,10 @@ include __DIR__ . '/../includes/header.php';
 ?>
 
 <!-- Banner Selamat Datang (persis Bab 3.5.2) -->
-<div class="bg-[#13325b] text-white p-7 rounded-2xl mb-8 shadow-sm relative overflow-hidden">
-    <div class="max-w-xl">
-        <h2 class="text-2xl font-bold tracking-tight mb-1">Selamat Datang, Admin Food Court UTM</h2>
-        <p class="text-slate-300 text-sm">Pantau aktivitas dan performa Food Court hari ini.</p>
+<div class="bg-[#13325b] text-white p-5 sm:p-7 rounded-2xl mb-6 sm:mb-8 shadow-sm relative overflow-hidden">
+    <div class="max-w-xl relative z-10">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight mb-1">Selamat Datang, <span class="highlight-motion">Admin Food Court UTM</span></h2>
+        <p class="text-slate-300 text-xs sm:text-sm">Pantau aktivitas dan performa Food Court hari ini.</p>
     </div>
 </div>
 

@@ -17,33 +17,85 @@
     </div>
 </div>
 
+<!-- Lenis Smooth Scroll JS -->
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <!-- Core JS -->
 <script>
-    // Responsive Sidebar Toggle
+    // Inisialisasi Lenis Smooth Scroll
+    let appLenis = null;
+    (function initLenisScroll() {
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (typeof Lenis !== 'undefined' && !prefersReducedMotion) {
+            appLenis = new Lenis({
+                duration: 1.05,
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smoothWheel: true,
+                touchMultiplier: 1.5
+            });
+
+            function raf(time) {
+                appLenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+        }
+
+        // Lindungi scroll horizontal tabel & konten modal agar tidak bentrok dengan Lenis
+        document.querySelectorAll('.overflow-x-auto, .overflow-y-auto, [id*="Modal"], [id*="modal"]').forEach((el) => {
+            el.setAttribute('data-lenis-prevent', '');
+        });
+    })();
+
+    // Responsive Sidebar Toggle + Stagger Motion
     const sidebar = document.getElementById('appSidebar');
     const overlay = document.getElementById('sidebarOverlay');
     const toggleBtn = document.getElementById('sidebarToggle');
 
-    if (toggleBtn) {
+    function closeMobileSidebar() {
+        if (!sidebar || !overlay) return;
+        sidebar.classList.remove('show');
+        overlay.classList.add('hidden');
+        if (appLenis) appLenis.start();
+    }
+
+    if (toggleBtn && sidebar && overlay) {
         toggleBtn.addEventListener('click', () => {
+            const willOpen = !sidebar.classList.contains('show');
             sidebar.classList.toggle('show');
             overlay.classList.toggle('hidden');
+
+            if (willOpen) {
+                if (appLenis) appLenis.stop();
+                // Replay animasi item sidebar saat drawer dibuka di HP/Tab
+                sidebar.querySelectorAll('.nav-link-custom').forEach((link) => {
+                    link.style.animation = 'none';
+                    void link.offsetWidth;
+                    link.style.animation = '';
+                });
+            } else if (appLenis) {
+                appLenis.start();
+            }
         });
     }
 
     if (overlay) {
-        overlay.addEventListener('click', () => {
-            sidebar.classList.remove('show');
-            overlay.classList.add('hidden');
-        });
+        overlay.addEventListener('click', closeMobileSidebar);
     }
 
-    // Modal Helper functions
+    // Modal Helper functions + Activity Pop-In Motion
     function openModal(id) {
         const modal = document.getElementById(id);
         if (modal) {
             modal.classList.remove('hidden');
+            modal.setAttribute('data-lenis-prevent', '');
+            const panel = modal.firstElementChild;
+            if (panel) {
+                panel.classList.remove('modal-animate-panel');
+                void panel.offsetWidth;
+                panel.classList.add('modal-animate-panel');
+            }
             document.body.classList.add('overflow-hidden');
+            if (appLenis) appLenis.stop();
         }
     }
 
@@ -52,8 +104,35 @@
         if (modal) {
             modal.classList.add('hidden');
             document.body.classList.remove('overflow-hidden');
+            if (appLenis) appLenis.start();
         }
     }
+
+    // Activity Reveal Observer untuk kartu, banner & bagian halaman
+    (function initActivityReveal() {
+        const targets = document.querySelectorAll('main .custom-card, main > div.bg-\\[\\#13325b\\], main .motion-reveal');
+        if (!targets.length) return;
+
+        targets.forEach((el, idx) => {
+            el.classList.add('motion-reveal');
+            el.style.transitionDelay = `${Math.min(idx * 45, 270)}ms`;
+        });
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+
+            targets.forEach((el) => observer.observe(el));
+        } else {
+            targets.forEach((el) => el.classList.add('is-visible'));
+        }
+    })();
 
     function toggleNotifDropdown() {
         const dd = document.getElementById('notifDropdown');

@@ -9,12 +9,37 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Konfigurasi Database MySQL
-define('DB_HOST', '127.0.0.1');
-define('DB_PORT', '3306');
-define('DB_NAME', 'foodcourt_utm');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+// Deteksi otomatis apakah berjalan di localhost (Laragon) atau di Hosting (InfinityFree)
+$currentHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$isLocal = (
+    PHP_SAPI === 'cli' ||
+    strpos($currentHost, 'localhost') !== false ||
+    strpos($currentHost, '127.0.0.1') !== false ||
+    substr($currentHost, -5) === '.test' ||
+    substr($currentHost, -6) === '.local'
+);
+
+if ($isLocal) {
+    // Konfigurasi Database MySQL Lokal (Laragon)
+    define('DB_HOST', '127.0.0.1');
+    define('DB_PORT', '3306');
+    define('DB_NAME', 'foodcourt_utm');
+    define('DB_USER', 'root');
+    define('DB_PASS', '');
+} else {
+    // Konfigurasi Database MySQL Hosting (InfinityFree)
+    // Password dibaca dari config/database.secret.php (yang diabaikan .gitignore)
+    $secretFile = __DIR__ . '/database.secret.php';
+    $hostingPass = file_exists($secretFile) ? trim((string)(include $secretFile)) : 'ISI_PASSWORD_HOSTING_ANDA';
+
+    define('DB_HOST', 'sql205.infinityfree.com');
+    define('DB_PORT', '3306');
+    define('DB_NAME', 'if0_43530136_FoodCourt_UTM');
+    define('DB_USER', 'if0_43530136');
+    define('DB_PASS', $hostingPass);
+}
+
+define('IS_LOCAL_ENV', $isLocal);
 
 // Path SQLite Fallback
 define('SQLITE_FILE', __DIR__ . '/../database/foodcourt_utm.sqlite');
@@ -29,17 +54,17 @@ function getDBConnection() {
 
     // Coba koneksi ke MySQL terlebih dahulu
     try {
-        // Cek koneksi server MySQL
-        $dsnCheck = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";charset=utf8mb4";
-        $testPdo = new PDO($dsnCheck, DB_USER, DB_PASS, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_TIMEOUT => 2
-        ]);
-        
-        // Buat database jika belum ada
-        $testPdo->exec("CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;");
+        if (IS_LOCAL_ENV) {
+            // Di lokal, cek server MySQL dan buat database jika belum ada
+            $dsnCheck = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";charset=utf8mb4";
+            $testPdo = new PDO($dsnCheck, DB_USER, DB_PASS, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_TIMEOUT => 2
+            ]);
+            $testPdo->exec("CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;");
+        }
 
-        // Hubungkan ke database foodcourt_utm
+        // Hubungkan ke database
         $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
         $pdo = new PDO($dsn, DB_USER, DB_PASS, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -47,9 +72,11 @@ function getDBConnection() {
             PDO::ATTR_EMULATE_PREPARES => false,
             PDO::MYSQL_ATTR_INIT_COMMAND => "SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))"
         ]);
-        $pdo->setAttribute(PDO::ATTR_DRIVER_NAME, 'mysql');
     } catch (Exception $e) {
-        // Jika MySQL tidak menyala, gunakan SQLite agar langsung bisa dijalankan
+        if (!IS_LOCAL_ENV) {
+            die('Koneksi database hosting gagal: ' . htmlspecialchars($e->getMessage()));
+        }
+        // Jika MySQL lokal tidak menyala, gunakan SQLite agar langsung bisa dijalankan
         $useSqlite = true;
     }
 

@@ -130,13 +130,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     exit;
 }
 
-// Ambil tagihan yang belum lunas
+// Ambil tagihan yang belum lunas dan sudah masuk waktu bayar (<= 30 hari sebelum jatuh tempo atau sedang menunggu verifikasi)
+$limitShowDate = date('Y-m-d', strtotime('+30 days'));
 $stmtTagihan = $pdo->prepare("
     SELECT * FROM tagihan_sewa 
-    WHERE id_tenant = ? AND status != 'Lunas' 
+    WHERE id_tenant = ? AND status != 'Lunas' AND (status = 'Menunggu Verifikasi' OR jatuh_tempo <= ?)
     ORDER BY jatuh_tempo ASC
 ");
-$stmtTagihan->execute([$tenantId]);
+$stmtTagihan->execute([$tenantId, $limitShowDate]);
 $tagihanAktif = $stmtTagihan->fetchAll();
 
 // Ambil status pembayaran sewa terakhir jika sedang menunggu verifikasi

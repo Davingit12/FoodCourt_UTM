@@ -28,9 +28,10 @@ $stmtMenu = $pdo->prepare("SELECT COUNT(*) as total FROM produk WHERE id_tenant 
 $stmtMenu->execute([$tenantId]);
 $menuAktif = (int)($stmtMenu->fetch()['total'] ?? 0);
 
-// 4. Status Sewa Terkini
-$stmtSewa = $pdo->prepare("SELECT status, periode FROM tagihan_sewa WHERE id_tenant = ? ORDER BY id_tagihan DESC LIMIT 1");
-$stmtSewa->execute([$tenantId]);
+// 4. Status Sewa Terkini (abaikan tagihan periode tahun depan yang belum masuk waktu bayar)
+$limitShowDate = date('Y-m-d', strtotime('+30 days'));
+$stmtSewa = $pdo->prepare("SELECT status, periode FROM tagihan_sewa WHERE id_tenant = ? AND (status IN ('Lunas', 'Menunggu Verifikasi') OR jatuh_tempo <= ?) ORDER BY id_tagihan DESC LIMIT 1");
+$stmtSewa->execute([$tenantId, $limitShowDate]);
 $sewaInfo = $stmtSewa->fetch();
 $statusSewa = $sewaInfo['status'] ?? 'Lunas';
 
@@ -54,10 +55,10 @@ include __DIR__ . '/../includes/header.php';
 ?>
 
 <!-- Banner Selamat Datang Tenant (persis Bab 3.5.9) -->
-<div class="bg-[#13325b] text-white p-7 rounded-2xl mb-8 shadow-sm relative overflow-hidden">
-    <div class="max-w-xl">
-        <h2 class="text-2xl font-bold tracking-tight mb-1">Selamat Datang, <?= htmlspecialchars($currentTenant['nama_tenant'] ?? 'Tenant') ?>!</h2>
-        <p class="text-slate-300 text-sm">Kelola menu, catat transaksi kasir, dan pantau penjualan usaha Anda.</p>
+<div class="bg-[#13325b] text-white p-5 sm:p-7 rounded-2xl mb-6 sm:mb-8 shadow-sm relative overflow-hidden">
+    <div class="max-w-xl relative z-10">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight mb-1">Selamat Datang, <span class="highlight-motion"><?= htmlspecialchars($currentTenant['nama_tenant'] ?? 'Tenant') ?></span>!</h2>
+        <p class="text-slate-300 text-xs sm:text-sm">Kelola menu, catat transaksi kasir, dan pantau penjualan usaha Anda.</p>
     </div>
 </div>
 
