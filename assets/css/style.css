@@ -1,0 +1,305 @@
+/*
+ * Custom CSS - Sistem Informasi Terpadu Pengelolaan Food Court UTM
+ * Mengikuti spesifikasi desain mock-up Bab III
+ */
+
+:root {
+  --primary-navy: #0f2b48;
+  --primary-navy-dark: #0a1e33;
+  --primary-navy-light: #163d66;
+  --accent-yellow: #f59e0b;
+  --accent-yellow-light: #fef3c7;
+  --bg-slate: #f8fafc;
+  --sidebar-width: 260px;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-slate);
+  color: #1e293b;
+}
+
+/* Sidebar Styling */
+.app-sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--primary-navy);
+  color: #ffffff;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease-in-out;
+}
+
+.sidebar-brand {
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  background: var(--accent-yellow);
+  color: #0f2b48;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 1.25rem 0.85rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.nav-link-custom {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1rem;
+  color: #94a3b8;
+  border-radius: 0.75rem;
+  font-size: 0.925rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.nav-link-custom:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.nav-link-custom.active {
+  color: #ffffff;
+  background-color: var(--primary-navy-light);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.nav-link-custom.active i {
+  color: var(--accent-yellow);
+}
+
+.sidebar-footer {
+  padding: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Main Layout */
+.app-content {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  height: 70px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.main-body {
+  padding: 2rem;
+  flex: 1;
+}
+
+.main-body.admin-pattern-bg {
+  background-color: #f1f5f9;
+  background-image: url('../img/canteen-pattern-admin.svg');
+  background-size: 160px 160px;
+  background-repeat: repeat;
+}
+
+/* Card Styling */
+.custom-card {
+  background: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+}
+
+/* Badge Styling */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge-status.aktif,
+.badge-status.lunas,
+.badge-status.selesai,
+.badge-status.disetujui,
+.badge-status.tersedia {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.badge-status.belum-dibayar,
+.badge-status.pending {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.badge-status.menunggu,
+.badge-status.menunggu-verifikasi {
+  background-color: #ffedd5;
+  color: #c2410c;
+}
+
+.badge-status.habis,
+.badge-status.ditolak,
+.badge-status.batal,
+.badge-status.nonaktif {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Buttons */
+.btn-primary-custom {
+  background-color: #13325b;
+  color: #ffffff;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.65rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-primary-custom:hover {
+  background-color: #0d2342;
+  color: #ffffff;
+}
+
+.btn-edit {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  padding: 0.35rem 0.85rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.btn-edit:hover {
+  background-color: #bae6fd;
+}
+
+.btn-delete {
+  background-color: #fee2e2;
+  color: #b91c1c;
+  padding: 0.35rem 0.85rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.btn-delete:hover {
+  background-color: #fecaca;
+}
+
+#printMount {
+  display: none;
+}
+
+/* Print Styling untuk Laporan Resmi, Rekap, Struk & Detail Verifikasi */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  @page receipt {
+    size: 80mm auto;
+    margin: 2mm;
+  }
+
+  .app-sidebar,
+  .app-header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body, html, .main-body.admin-pattern-bg {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Mode cetak khusus dokumen/elemen tertentu (Laporan Resmi, Struk Kasir, Verifikasi Sewa) */
+  body.print-section-only > *:not(#printMount) {
+    display: none !important;
+  }
+
+  #printMount {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  #printMount.print-thermal-mount {
+    page: receipt;
+    width: 76mm !important;
+    max-width: 76mm !important;
+    margin: 0 auto !important;
+    padding: 2mm !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+
+.thermal-receipt {
+  width: 240px;
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 8px;
+  font-family: 'Courier New', Courier, monospace;
+  color: #000000;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  margin: 0 auto;
+  transition: width 0.2s ease;
+}
+
+/* Responsive sidebar */
+@media (max-width: 1024px) {
+  .app-sidebar {
+    transform: translateX(-100%);
+  }
+  .app-sidebar.show {
+    transform: translateX(0);
+  }
+  .app-content {
+    margin-left: 0;
+  }
+}

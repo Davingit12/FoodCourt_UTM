@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Sendok & Garpu (kiri atas) -->
+  <g transform="translate(18, 16) rotate(-12 16 16)">
+    <path d="M9 4v7a3 3 0 0 0 6 0V4"/>
+    <path d="M12 4v20"/>
+    <path d="M22 4c0 4-2 6-2 10v10"/>
+    <ellipse cx="22" cy="7.5" rx="2.5" ry="3.5"/>
+  </g>
+
+  <!-- Cangkir Kopi / Minuman (kanan atas) -->
+  <g transform="translate(102, 18) rotate(10 16 16)">
+    <path d="M6 12h14v8a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-8z"/>
+    <path d="M20 14h2.5a2.5 2.5 0 0 1 0 5H20"/>
+    <path d="M10 6c0-1.5 1.5-2 1.5-3.5"/>
+    <path d="M15 6c0-1.5 1.5-2 1.5-3.5"/>
+  </g>
+
+  <!-- Mangkuk Makanan Hangat (tengah) -->
+  <g transform="translate(62, 66) rotate(-6 16 16)">
+    <path d="M4 15h24a10 10 0 0 1-10 9h-4a10 10 0 0 1-10-9z"/>
+    <path d="M10 25h12"/>
+    <path d="M11 10c0-1.5 1.5-2 1.5-3.5"/>
+    <path d="M16 10c0-1.5 1.5-2 1.5-3.5"/>
+    <path d="M21 10c0-1.5 1.5-2 1.5-3.5"/>
+  </g>
+
+  <!-- Gelas Es / Minuman Dingin (kiri bawah) -->
+  <g transform="translate(22, 108) rotate(8 16 16)">
+    <path d="M8 9h14l-2 16H10L8 9z"/>
+    <path d="M7 9h16"/>
+    <path d="M15 9l3-6h3"/>
+  </g>
+
+  <!-- Tudung Saji / Cloche (kanan bawah) -->
+  <g transform="translate(104, 110) rotate(-10 16 16)">
+    <path d="M4 21h24"/>
+    <path d="M6 21a10 10 0 0 1 20 0"/>
+    <circle cx="16" cy="9" r="1.8"/>
+  </g>
+</svg>
